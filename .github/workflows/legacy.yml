@@ -1,0 +1,29 @@
+name: Initial synthetic check
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    name: cla
+    if: github.event_name == 'pull_request_target' || (github.event.issue.pull_request && github.event.comment.body == 'recheck')
+    steps:
+      - name: Verify synthetic data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: cla
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/Gchism94/check-routing-2932f802e198/contents/verify.mjs?ref=$GITHUB_SHA" > verify.mjs
+          echo '77f9d18852ce9ce7df5fbfc07438f58ff85b1e14b737b9f687255b22fca0785e  verify.mjs' | sha256sum --check -
+          node verify.mjs

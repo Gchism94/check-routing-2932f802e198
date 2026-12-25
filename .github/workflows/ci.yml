@@ -1,0 +1,30 @@
+name: Fixture validation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        context: [gate, e2e, e2e-a11y, e2e-mobile]
+    name: ${{ matrix.context }}
+    steps:
+      - name: Verify synthetic data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.context }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/Gchism94/check-routing-2932f802e198/contents/verify.mjs?ref=$GITHUB_SHA" > verify.mjs
+          echo '77f9d18852ce9ce7df5fbfc07438f58ff85b1e14b737b9f687255b22fca0785e  verify.mjs' | sha256sum --check -
+          node verify.mjs
