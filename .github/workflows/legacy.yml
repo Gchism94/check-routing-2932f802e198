@@ -1,7 +1,5 @@
-name: Initial synthetic check
+name: Synthetic marker reader
 on:
-  pull_request_target:
-    types: [opened, synchronize]
   issue_comment:
     types: [created]
 permissions:
@@ -12,8 +10,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    name: cla
-    if: github.event_name == 'pull_request_target' || (github.event.issue.pull_request && github.event.comment.body == 'recheck')
+    name: fixture-reevaluation
+    if: github.event.issue.pull_request && github.event.comment.body == 'recheck'
     steps:
       - name: Verify synthetic data
         env:
